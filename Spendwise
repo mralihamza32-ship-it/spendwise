@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>SpendWise</title>
+<meta name="claude:search" content="SpendWise is a personal expense tracker. Users add income and expenses, set monthly category budgets, browse and filter transactions, see charts for income versus expenses, and copy a CSV report. Clean white and navy dashboard with green income and red expense accents. Data is saved in the browser only.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff;--s:#f4f6fa;--b:#e4e8f0;--t:#0f1b33;--m:#64708a;--g:#16a34a;--r:#dc2626;--n:#1e3a8a;--w:#d97706;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--s:#172036;--b:#27324d;--t:#eef2fb;--m:#93a0bd;--g:#4ade80;--r:#f87171;--n:#93b4ff;--w:#fbbf24;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1424;--s:#172036;--b:#27324d;--t:#eef2fb;--m:#93a0bd;--g:#4ade80;--r:#f87171;--n:#93b4ff;--w:#fbbf24;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--t);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{display:grid;grid-template-columns:210px 1fr;min-height:100vh}
+aside{background:var(--s);border-right:1px solid var(--b);padding:16px 10px;position:sticky;top:0;height:100vh}
+.logo{font-weight:800;font-size:19px;color:var(--n);padding:4px 10px 14px}
+aside a{display:block;padding:9px 12px;border-radius:8px;color:var(--m);text-decoration:none}
+aside a:hover{background:var(--bg)}aside a.on{background:var(--bg);color:var(--t);font-weight:600;box-shadow:0 1px 3px rgba(15,27,51,.1)}
+.top{display:flex;gap:8px;align-items:center;padding:12px 22px;border-bottom:1px solid var(--b);flex-wrap:wrap}
+.top #q{flex:1;min-width:120px;max-width:320px}main{padding:22px;max-width:1050px}
+h1{font-size:22px;margin:0 0 14px}h2{font-size:15px;margin:0 0 10px}
+.card{border:1px solid var(--b);border-radius:12px;padding:16px;margin-bottom:14px;background:var(--bg);box-shadow:0 1px 2px rgba(15,27,51,.05)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}.grid .card{margin:0}
+.num{font-size:24px;font-weight:700}.m{color:var(--m);font-size:13px}.g{color:var(--g)}.r{color:var(--r)}
+input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--b);border-radius:8px;background:var(--bg);color:var(--t);font:inherit}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--n);outline-offset:1px}
+label{display:block;margin:12px 0 4px;font-size:13px;color:var(--m)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{width:auto}
+.btn{padding:8px 14px;border:1px solid var(--b);border-radius:8px;background:var(--bg);color:var(--t);cursor:pointer;font:inherit;text-decoration:none;display:inline-block}
+.btn:hover{background:var(--s)}.pri{background:var(--n);color:var(--bg);border-color:var(--n)}.pri:hover{background:var(--n);opacity:.9}
+:root:not([data-theme="dark"]) .pri{color:#fff}
+.item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--b)}.item:last-child{border:0}
+.tag{font-size:12px;padding:2px 8px;border-radius:10px;background:var(--s);border:1px solid var(--b)}
+.pb{height:8px;border-radius:6px;background:var(--s);overflow:hidden;margin:6px 0}.pb i{display:block;height:100%;background:var(--g)}.pb.w i{background:var(--w)}.pb.o i{background:var(--r)}
+.bars{display:flex;gap:10px;align-items:flex-end;height:130px}.bars>div{flex:1;text-align:center;font-size:12px;color:var(--m)}
+.pair{display:flex;gap:3px;align-items:flex-end;justify-content:center;height:96px}.pair i{width:40%;border-radius:4px 4px 0 0;min-height:2px}.pair i.g{background:var(--g)}.pair i.r{background:var(--r)}
+.demo{background:var(--s);border-left:3px solid var(--w);padding:8px 12px;border-radius:6px;font-size:13px;margin-bottom:14px}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.plans .card{margin:0}.cur{border-color:var(--n)}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--t);color:var(--bg);padding:10px 16px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;z-index:9;max-width:90%}
+#toast.show{opacity:1}#toast.err{background:var(--r);color:#fff}
+.sk{height:70px;border-radius:12px;background:var(--s);margin-bottom:12px}
+.scroll{overflow-x:auto}
+@media(max-width:800px){.app{grid-template-columns:1fr}aside{position:static;height:auto;display:flex;overflow-x:auto;padding:8px;border-right:0;border-bottom:1px solid var(--b)}.logo{display:none}aside a{white-space:nowrap}.top{padding:10px 12px}main{padding:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div class="app"><aside id="nav"></aside><div>
+<div class="top"><input id="q" placeholder="Search transactions" aria-label="Search"><input type="month" id="mo" aria-label="Month" style="width:auto"><button class="btn" data-a="bell" aria-label="Notifications">🔔</button><a class="btn" href="#settings" id="av"></a><a class="btn pri" href="#add" data-a="newtx">Add transaction</a></div>
+<main id="main"></main></div></div><div id="toast"></div>
+<script>
+const $=s=>$d.querySelector(s),$d=document;
+const NAV=[['dashboard','Dashboard'],['transactions','Transactions'],['income','Income'],['expenses','Expenses'],['budgets','Budgets'],['analytics','Analytics'],['reports','Reports'],['settings','Settings']];
+const IC=['Salary','Freelancing','Business','Investments','Other'],EC=['Food','Transportation','Shopping','Education','Healthcare','Bills','Entertainment','Rent','Other'],PM=['Cash','Card','Bank transfer','Mobile wallet'];
+const SYM={PKR:'Rs.',USD:'$',GBP:'£',EUR:'€',SAR:'SAR'};
+const def=()=>({tx:[],bud:[],cur:'PKR',user:{name:'',email:''},plan:'Free',yearly:false});
+let S;try{S=JSON.parse(localStorage.getItem('sw1'))||def()}catch(e){S=def()}
+const save=()=>{try{localStorage.setItem('sw1',JSON.stringify(S))}catch(e){toast('Could not save in this browser','err')}};
+const uid=()=>Math.random().toString(36).slice(2,9),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pad=n=>String(n).padStart(2,'0'),today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const money=n=>SYM[S.cur]+' '+Number(n).toLocaleString(undefined,{maximumFractionDigits:2});
+const sum=a=>a.reduce((x,t)=>x+Math.round((t.amt!=null?t.amt:t)*100),0)/100;
+const addM=(m,n)=>{const [y,mm]=m.split('-').map(Number),d=new Date(y,mm-1+n,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
+const mlabel=m=>new Date(m+'-01T00:00').toLocaleDateString([],{month:'short',year:'2-digit'});
+let M=today().slice(0,7),loading=true,editId=null,draft=null,q='',pf={type:'',cat:'',sort:'new',from:'',to:'',page:0},rp={k:'month',from:'',to:''};
+function toast(m,e){const t=$('#toast');t.textContent=m;t.className='show'+(e?' err':'');clearTimeout(toast.h);toast.h=setTimeout(()=>t.className='',2800)}
+function go(h){if(location.hash.slice(1)!==h){try{location.hash=h}catch(e){}}render();window.scrollTo(0,0)}
+const pg=()=>[...NAV.map(n=>n[0]),'add'].includes(location.hash.slice(1))?location.hash.slice(1):'dashboard';
+const inM=(t,m)=>t.date.slice(0,7)===m,tot=(a,ty)=>sum(a.filter(t=>t.type===ty));
+const spent=(cat,m)=>sum(S.tx.filter(t=>t.type==='expense'&&t.cat===cat&&inM(t,m)));
+const empty=(t,l,h)=>`<p class="m">${t} <a href="${h}">${l}</a></p>`;
+function rows(list,pct){const mx=Math.max(1,...list.map(x=>x[1]));return list.length?list.map(x=>`<div class="item"><span style="flex:1">${esc(x[0])}<div class="pb"><i style="width:${x[1]/mx*100}%;background:${pct||'var(--r)'}"></i></div></span><b>${money(x[1])}</b></div>`).join(''):'<p class="m">No data for this period.</p>'}
+const byCat=a=>{const o={};a.forEach(t=>o[t.cat]=(o[t.cat]||0)+Math.round(t.amt*100));return Object.entries(o).map(([k,v])=>[k,v/100]).sort((a,b)=>b[1]-a[1])};
+const bars2=it=>{const mx=Math.max(1,...it.flatMap(i=>[i.a,i.b]));return `<div class="bars">${it.map(i=>`<div><span class="pair"><i class="g" style="height:${i.a/mx*90}px" title="Income ${money(i.a)}"></i><i class="r" style="height:${i.b/mx*90}px" title="Expenses ${money(i.b)}"></i></span>${i.l}</div>`).join('')}</div><p class="m"><span class="g">■</span> Income <span class="r">■</span> Expenses</p>`};
+const txRow=t=>`<div class="item"><span><b>${esc(t.desc)}</b> <span class="tag">${esc(t.cat)}</span><br><span class="m">${t.date} · ${esc(t.pm)}${t.note?' · '+esc(t.note):''}</span></span><span class="row"><b class="${t.type==='income'?'g':'r'}">${t.type==='income'?'+':'-'}${money(t.amt)}</b><button class="btn" data-a="edit" data-id="${t.id}">Edit</button><button class="btn" data-a="del" data-id="${t.id}">Delete</button></span></div>`;
+
+function dash(){
+ const mt=S.tx.filter(t=>inM(t,M)),inc=tot(mt,'income'),ex=tot(mt,'expense'),bal=tot(S.tx,'income')-tot(S.tx,'expense'),bs=S.bud.filter(b=>b.month===M);
+ return `<h1>Dashboard</h1><div class="grid"><div class="card"><div class="num">${money(Math.round(bal*100)/100)}</div><div class="m">Total balance</div></div>
+ <div class="card"><div class="num g">${money(inc)}</div><div class="m">Income this month</div></div><div class="card"><div class="num r">${money(ex)}</div><div class="m">Expenses this month</div></div>
+ <div class="card"><div class="num">${money(Math.round((inc-ex)*100)/100)}</div><div class="m">Savings this month</div></div></div>
+ <div class="card"><h2>Income vs expenses, last 6 months</h2>${bars2([...Array(6)].map((_,i)=>{const m=addM(M,i-5),a=S.tx.filter(t=>inM(t,m));return {l:mlabel(m),a:tot(a,'income'),b:tot(a,'expense')}}))}</div>
+ <div class="card"><h2>Expenses by category</h2>${rows(byCat(mt.filter(t=>t.type==='expense')))}</div>
+ <div class="card"><h2>Budget progress</h2>${bs.length?bs.map(budRow).join(''):empty('No budgets for this month.','Create a budget','#budgets')}</div>
+ <div class="card"><h2>Recent transactions</h2>${S.tx.length?[...S.tx].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5).map(txRow).join(''):empty('No transactions yet.','Add your first one','#add')}</div>`}
+
+function budRow(b){const sp=spent(b.cat,b.month),p=sp/b.amt*100,c=p>100?'o':p>=80?'w':'';
+ return `<div class="item"><span style="flex:1"><b>${esc(b.cat)}</b> <span class="m">${mlabel(b.month)}</span><div class="pb ${c}"><i style="width:${Math.min(100,p)}%"></i></div><span class="m">Spent ${money(sp)} of ${money(b.amt)}. ${sp<=b.amt?'Remaining '+money(Math.round((b.amt-sp)*100)/100):'<b class="r">Over by '+money(Math.round((sp-b.amt)*100)/100)+'</b>'}${c==='w'?' <b style="color:var(--w)">Close to the limit</b>':''}</span></span><button class="btn" data-a="delbud" data-id="${b.id}">Delete</button></div>`}
+
+function txPage(fixed){
+ const f={...pf,type:fixed||pf.type},k=q.toLowerCase();
+ let l=S.tx.filter(t=>(!f.type||t.type===f.type)&&(!f.cat||t.cat===f.cat)&&(!f.from||t.date>=f.from)&&(!f.to||t.date<=f.to)&&(!k||(t.desc+t.cat+t.note).toLowerCase().includes(k)));
+ l.sort((a,b)=>f.sort==='hi'?b.amt-a.amt:f.sort==='lo'?a.amt-b.amt:b.date.localeCompare(a.date));
+ const pgs=Math.max(1,Math.ceil(l.length/10));if(pf.page>=pgs)pf.page=pgs-1;
+ const cats=fixed==='income'?IC:fixed==='expense'?EC:[...new Set([...IC,...EC])];
+ return `<h1>${fixed==='income'?'Income':fixed==='expense'?'Expenses':'Transactions'}</h1><div class="card"><div class="row">
+ ${fixed?'':`<select id="ft"><option value="">All types</option><option value="income" ${f.type==='income'?'selected':''}>Income</option><option value="expense" ${f.type==='expense'?'selected':''}>Expense</option></select>`}
+ <select id="fc"><option value="">All categories</option>${cats.map(c=>`<option ${f.cat===c?'selected':''}>${c}</option>`).join('')}</select>
+ <select id="fs"><option value="new" ${f.sort==='new'?'selected':''}>Newest first</option><option value="hi" ${f.sort==='hi'?'selected':''}>Amount high to low</option><option value="lo" ${f.sort==='lo'?'selected':''}>Amount low to high</option></select>
+ <input type="date" id="ff" value="${f.from}" aria-label="From date"><input type="date" id="fe" value="${f.to}" aria-label="To date"></div></div>
+ <div class="card">${l.length?l.slice(pf.page*10,pf.page*10+10).map(txRow).join(''):empty('No transactions match.','Add a transaction','#add')}
+ <div class="row" style="margin-top:10px"><button class="btn" data-a="pg" data-n="-1">‹ Prev</button><span class="m">Page ${pf.page+1} of ${pgs} · ${l.length} found</span><button class="btn" data-a="pg" data-n="1">Next ›</button></div></div>`}
+
+function addPage(){
+ const d=draft||{type:'expense',amt:'',cat:'',desc:'',pm:'Cash',date:today(),note:''};
+ return `<h1>${editId?'Edit transaction':'Add transaction'}</h1><div class="card"><label for="ty">Type</label><select id="ty"><option value="expense" ${d.type==='expense'?'selected':''}>Expense</option><option value="income" ${d.type==='income'?'selected':''}>Income</option></select>
+ <label for="am">Amount (${S.cur})</label><input id="am" type="number" min="0.01" step="0.01" value="${d.amt}">
+ <label for="ct">Category</label><select id="ct">${(d.type==='income'?IC:EC).map(c=>`<option ${d.cat===c?'selected':''}>${c}</option>`).join('')}</select>
+ <label for="ds">Description</label><input id="ds" value="${esc(d.desc)}"><label for="dt">Date</label><input id="dt" type="date" value="${d.date}">
+ <label for="pm">Payment method</label><select id="pm">${PM.map(c=>`<option ${d.pm===c?'selected':''}>${c}</option>`).join('')}</select>
+ <label for="nt">Notes (optional)</label><input id="nt" value="${esc(d.note)}">
+ <div class="row" style="margin-top:14px"><button class="btn pri" data-a="savetx">Save transaction</button><a class="btn" href="#transactions">Cancel</a></div></div>`}
+
+function budPage(){
+ return `<h1>Budgets</h1><div class="card"><div class="row"><select id="bc">${EC.map(c=>`<option>${c}</option>`).join('')}</select><input id="ba" type="number" min="1" step="0.01" placeholder="Budget amount" style="width:160px"><input id="bm" type="month" value="${M}" style="width:auto"><button class="btn pri" data-a="addbud">Save budget</button></div></div>
+ <div class="card">${S.bud.length?[...S.bud].sort((a,b)=>b.month.localeCompare(a.month)).map(budRow).join(''):'<p class="m">No budgets yet. Add one above.</p>'}</div>`}
+
+function anaPage(){
+ const ms=[...new Set(S.tx.map(t=>t.date.slice(0,7)))].map(m=>({m,e:tot(S.tx.filter(t=>inM(t,m)),'expense')})).sort((a,b)=>a.e-b.e);
+ const mt=S.tx.filter(t=>inM(t,M));
+ return `<h1>Analytics</h1><div class="card"><h2>Income vs expenses</h2>${bars2([...Array(6)].map((_,i)=>{const m=addM(M,i-5),a=S.tx.filter(t=>inM(t,m));return {l:mlabel(m),a:tot(a,'income'),b:tot(a,'expense')}}))}</div>
+ <div class="card"><h2>Monthly savings</h2>${[...Array(6)].map((_,i)=>{const m=addM(M,i-5),a=S.tx.filter(t=>inM(t,m)),v=Math.round((tot(a,'income')-tot(a,'expense'))*100)/100;return `<div class="item"><span>${mlabel(m)}</span><b class="${v>=0?'g':'r'}">${money(v)}</b></div>`}).join('')}</div>
+ <div class="card"><h2>Expense categories, ${mlabel(M)}</h2>${rows(byCat(mt.filter(t=>t.type==='expense')))}</div>
+ <div class="card"><h2>Best and worst months</h2>${ms.length?`<div class="item"><span>Lowest spending</span><b>${mlabel(ms[0].m)} · ${money(ms[0].e)}</b></div><div class="item"><span>Highest spending</span><b>${mlabel(ms[ms.length-1].m)} · ${money(ms[ms.length-1].e)}</b></div>`:'<p class="m">Add transactions to see this.</p>'}</div>`}
+
+function range(){const t=today(),y=M.slice(0,4);
+ if(rp.k==='week'){const d=new Date();d.setDate(d.getDate()-6);return [d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),t]}
+ if(rp.k==='month')return [M+'-01',M+'-31'];if(rp.k==='year')return [y+'-01-01',y+'-12-31'];return [rp.from||'0000-01-01',rp.to||'9999-12-31']}
+function repPage(){
+ const [a,b]=range(),l=S.tx.filter(t=>t.date>=a&&t.date<=b).sort((x,y)=>x.date.localeCompare(y.date)),inc=tot(l,'income'),ex=tot(l,'expense');
+ const csv=['Date,Type,Category,Description,Payment method,Amount ('+S.cur+'),Notes',...l.map(t=>[t.date,t.type,t.cat,t.desc,t.pm,t.amt,t.note].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(','))].join('\n');
+ return `<h1>Reports</h1><div class="card"><div class="row"><select id="rk"><option value="week" ${rp.k==='week'?'selected':''}>Last 7 days</option><option value="month" ${rp.k==='month'?'selected':''}>Selected month</option><option value="year" ${rp.k==='year'?'selected':''}>Selected year</option><option value="custom" ${rp.k==='custom'?'selected':''}>Custom range</option></select>
+ ${rp.k==='custom'?`<input type="date" id="rf" value="${rp.from}" aria-label="From"><input type="date" id="rt" value="${rp.to}" aria-label="To">`:''}</div></div>
+ <div class="grid"><div class="card"><div class="num g">${money(inc)}</div><div class="m">Income</div></div><div class="card"><div class="num r">${money(ex)}</div><div class="m">Expenses</div></div><div class="card"><div class="num">${money(Math.round((inc-ex)*100)/100)}</div><div class="m">Net</div></div><div class="card"><div class="num">${l.length}</div><div class="m">Transactions</div></div></div>
+ <div class="card"><h2>Spending by category</h2>${rows(byCat(l.filter(t=>t.type==='expense')))}</div>
+ <div class="card"><h2>CSV export</h2><p class="m">Downloads are not available inside this page. Copy the CSV and paste it into Excel or Google Sheets. To print, use the artifact menu: Export, then PDF.</p><textarea id="csv" rows="6" readonly>${esc(csv)}</textarea><div style="margin-top:10px"><button class="btn pri" data-a="copy">Copy CSV</button></div></div>`}
+
+const PL=[{n:'Free',m:0,y:0,f:['Up to 50 transactions per month','Basic dashboard','One monthly budget','Basic reports']},{n:'Pro',m:6,y:60,f:['Unlimited transactions and budgets','Advanced analytics','CSV exports','Multiple currencies']},{n:'Business',m:18,y:180,f:['All Pro features','Multiple workspaces','Team access','Business reports']}];
+function setPage(){
+ return `<h1>Settings</h1><div class="card"><h2>Profile</h2><label for="un">Name</label><input id="un" value="${esc(S.user.name)}"><label for="ue">Email</label><input id="ue" type="email" value="${esc(S.user.email)}">
+ <label for="cu">Display currency</label><select id="cu">${Object.keys(SYM).map(c=>`<option ${S.cur===c?'selected':''}>${c}</option>`).join('')}</select><p class="m">Only the symbol changes. Amounts are never converted.</p>
+ <button class="btn pri" data-a="saveuser">Save settings</button></div>
+ <div class="card"><div class="row"><h2 style="margin:0">Plans</h2><span style="flex:1"></span><button class="btn ${S.yearly?'':'pri'}" data-a="bill" data-y="0">Monthly</button><button class="btn ${S.yearly?'pri':''}" data-a="bill" data-y="1">Yearly</button></div>
+ <p class="m">Demo prices in USD. No payment is processed.</p><div class="plans">${PL.map(p=>`<div class="card ${S.plan===p.n?'cur':''}"><h2>${p.n}</h2><div class="num">$${S.yearly?p.y:p.m}<span class="m">/${S.yearly?'yr':'mo'}</span></div><ul class="m" style="padding-left:18px">${p.f.map(f=>`<li>${f}</li>`).join('')}</ul><button class="btn ${S.plan===p.n?'':'pri'}" data-a="plan" data-n="${p.n}">${S.plan===p.n?'Current plan':'Choose '+p.n}</button></div>`).join('')}</div></div>
+ <div class="card"><h2>Data</h2><p class="m">Everything is stored only in this browser. There is no account or server.</p><button class="btn" data-a="reset">Delete all data</button></div>`}
+
+const pages={dashboard:dash,transactions:()=>txPage(''),income:()=>txPage('income'),expenses:()=>txPage('expense'),budgets:budPage,analytics:anaPage,reports:repPage,settings:setPage,add:addPage};
+function render(){const p=pg();$('#nav').innerHTML='<div class="logo">SpendWise</div>'+NAV.map(n=>`<a href="#${n[0]
